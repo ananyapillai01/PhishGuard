@@ -1,0 +1,278 @@
+
+import { useState } from 'react'
+import './App.css'
+
+const MAX_LENGTH = 50000
+
+function App() {
+  const [emailText, setEmailText] = useState('')
+  const [result, setResult] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  const handleAnalyze = async (event) => {
+    event.preventDefault()
+
+    if (!emailText.trim()) {
+      setError('Please enter an email before starting the analysis.')
+      setResult(null)
+      return
+    }
+
+    setLoading(true)
+    setError('')
+    setResult(null)
+
+    try {
+      const response = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email_text: emailText,
+        }),
+      })
+
+      const data = await response.json().catch(() => null)
+
+      if (!response.ok) {
+        throw new Error(
+          typeof data?.detail === 'string'
+            ? data.detail
+            : `Server error (${response.status}). Please try again.`
+        )
+      }
+
+      setResult(data)
+    } catch (err) {
+      setError(
+        err instanceof TypeError
+          ? 'Unable to connect to PhishGuard. Check whether the backend server is running.'
+          : err.message || 'An unexpected error occurred. Please try again.'
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const isPhishing = result?.prediction === 'Phishing'
+
+  return (
+    <div className="app-shell">
+      <header className="topbar">
+        <a className="brand" href="/">
+          <span className="brand-icon">P</span>
+          <span>Phish<span className="brand-accent">Guard</span></span>
+        </a>
+
+        <div className="system-status">
+          <span className="status-dot" />
+          ML ENGINE
+          <span className="status-active">ACTIVE</span>
+        </div>
+      </header>
+
+      <main className="main-content">
+        <section className="hero">
+          <div className="eyebrow">
+            <span className="eyebrow-line" />
+            EMAIL THREAT DETECTION
+          </div>
+
+          <h1>
+            Don't take the bait.
+            <br />
+            <span>Detect the threat.</span>
+          </h1>
+
+          <p className="hero-description">
+            Analyze suspicious emails using machine learning and URL-based
+            indicators. Identify potential threats before they reach you.
+          </p>
+        </section>
+
+        <section className="workspace">
+          <div className="section-heading">
+            <div>
+              <span className="section-number">01 / ANALYSIS</span>
+              <h2>Inspect an email</h2>
+            </div>
+            <span className="input-limit">MAX {MAX_LENGTH.toLocaleString()} CHARACTERS</span>
+          </div>
+
+          <form onSubmit={handleAnalyze} className="analysis-form">
+            <label htmlFor="email-input">EMAIL CONTENT</label>
+
+            <textarea
+              id="email-input"
+              value={emailText}
+              onChange={(event) => {
+                setEmailText(event.target.value)
+                setError('')
+                setResult(null)
+              }}
+              disabled={loading}
+              placeholder={`Paste the email content here...
+
+Example:
+Dear Customer,
+
+Your account requires immediate verification. Please click the link below to continue...`}
+              maxLength={MAX_LENGTH}
+              spellCheck="false"
+            />
+
+            <div className="input-footer">
+              <span>Paste the email body you want to inspect.</span>
+              <span className={emailText.length >= MAX_LENGTH ? 'limit-reached' : ''}>
+                {emailText.length.toLocaleString()} / {MAX_LENGTH.toLocaleString()}
+              </span>
+            </div>
+
+            {error && (
+              <div className="error-message" role="alert">
+                <span>!</span>
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              className="analyze-button"
+              disabled={loading || !emailText.trim()}
+            >
+              {loading ? (
+                <>
+                  <span className="spinner" />
+                  Analyzing email...
+                </>
+              ) : (
+                <>
+                  Analyze email
+                  <span className="button-arrow">→</span>
+                </>
+              )}
+            </button>
+          </form>
+        </section>
+
+        {result && (
+          <section className="results-section" aria-live="polite">
+            <div className="section-heading">
+              <div>
+                <span className="section-number">02 / RESULTS</span>
+                <h2>Analysis report</h2>
+              </div>
+              <span className="result-tag">ANALYSIS COMPLETE</span>
+            </div>
+
+            <div className={`verdict-card ${isPhishing ? 'verdict-danger' : 'verdict-safe'}`}>
+              <div>
+                <span className="result-label">MODEL CLASSIFICATION</span>
+                <h3>{result.prediction}</h3>
+                <p>
+                  {isPhishing
+                    ? 'The model identified patterns associated with phishing or suspicious email content.'
+                    : 'The model classified this email as safe based on the patterns it learned.'}
+                </p>
+              </div>
+              <div className="verdict-symbol">
+                {isPhishing ? '!' : '✓'}
+              </div>
+            </div>
+
+            <div className="score-card">
+              <div className="score-heading">
+                <div>
+                  <span className="result-label">PHISHING SCORE</span>
+                  <p>Model-estimated score</p>
+                </div>
+                <strong>{result.phishing_score_percent.toFixed(2)}%</strong>
+              </div>
+
+              <div
+                className="score-track"
+                role="progressbar"
+                aria-label="Phishing score"
+                aria-valuenow={result.phishing_score_percent}
+                aria-valuemin="0"
+                aria-valuemax="100"
+              >
+                <div
+                  className={`score-fill ${isPhishing ? 'fill-danger' : 'fill-safe'}`}
+                  style={{ width: `${result.phishing_score_percent}%` }}
+                />
+              </div>
+
+              <p className="score-note">{result.score_note}</p>
+            </div>
+
+            <div className="details-grid">
+              <div className="detail-card">
+                <span className="result-label">EMAIL LENGTH</span>
+                <strong>{result.feature_summary.email_length.toLocaleString()}</strong>
+                <span>Characters</span>
+              </div>
+              <div className="detail-card">
+                <span className="result-label">WORD COUNT</span>
+                <strong>{result.feature_summary.word_count.toLocaleString()}</strong>
+                <span>Words</span>
+              </div>
+              <div className="detail-card">
+                <span className="result-label">URLS FOUND</span>
+                <strong>{result.feature_summary.url_count}</strong>
+                <span>Extracted URLs</span>
+              </div>
+              <div className="detail-card">
+                <span className="result-label">UNIQUE HOSTS</span>
+                <strong>{result.feature_summary.unique_host_count}</strong>
+                <span>Distinct URL hosts</span>
+              </div>
+            </div>
+
+            <div className="indicators-card">
+              <div className="indicators-heading">
+                <div>
+                  <span className="result-label">03 / THREAT INTELLIGENCE</span>
+                  <h3>Detected indicators</h3>
+                </div>
+                <span className="indicator-count">
+                  {result.indicators.length} {result.indicators.length === 1 ? 'ITEM' : 'ITEMS'}
+                </span>
+              </div>
+
+              <div className="indicator-list">
+                {result.indicators.map((indicator) => (
+                  <div className="indicator-item" key={indicator.code}>
+                    <span className="indicator-symbol">
+                      {indicator.count > 0 ? '!' : '✓'}
+                    </span>
+                    <div className="indicator-copy">
+                      <strong>{indicator.title}</strong>
+                      <p>{indicator.description}</p>
+                    </div>
+                    <span className="indicator-value">{indicator.count}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <p className="disclaimer">
+              PhishGuard provides machine-learning-based assessments, not
+              definitive security verdicts. Always verify suspicious links
+              independently and exercise caution with unexpected emails.
+            </p>
+          </section>
+        )}
+
+        <footer className="footer">
+          <span>PHISHGUARD © 2026</span>
+          <span>BUILT FOR EMAIL SECURITY</span>
+        </footer>
+      </main>
+    </div>
+  )
+}
+
+export default App
