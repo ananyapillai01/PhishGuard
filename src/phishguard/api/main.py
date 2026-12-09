@@ -8,7 +8,10 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
-from src.phishguard.features.url_features import extract_email_features
+from src.phishguard.features.url_features import (
+    extract_email_features,
+    inspect_urls,
+)
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -197,11 +200,12 @@ def analyze_email(request: EmailRequest):
             "Model-estimated score, not a calibrated probability "
             "or guarantee of malicious activity."
         ),
-        "indicators": generate_indicators(features),
+                "indicators": generate_indicators(features),
         "feature_summary": {
             "email_length": features["email_length"],
             "word_count": features["word_count"],
             "url_count": features["url_count"],
             "unique_host_count": features["unique_host_count"],
         },
+        "url_inspection": inspect_urls(request.email_text),
     }

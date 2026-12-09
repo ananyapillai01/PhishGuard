@@ -126,6 +126,26 @@ Custom feature extraction identifies characteristics including:
 
 The textual and numerical features are combined using a Scikit-learn feature pipeline.
 
+
+**3. Detailed URL Inspection**
+
+In addition to aggregate URL feature extraction, PhishGuard performs individual inspection of every URL found in the submitted email.
+
+For each extracted URL, the inspection module reports:
+
+- Original URL and extracted hostname
+- URL scheme and HTTPS usage
+- Whether the hostname is an IP address
+- Whether the URL uses a recognised shortening service
+- Presence of `@` symbols in the URL
+- Presence of hyphens in the hostname
+- Individual findings associated with detected characteristics
+
+The API returns these details through the `url_inspection` response field. The React dashboard displays each URL separately, along with its hostname, characteristic badges, and inspection findings.
+
+These checks are heuristic indicators only. A detected characteristic does not independently establish that a URL is malicious, and the inspection does not perform live website verification.
+
+
 ### Model Selection
 
 Three classifiers were evaluated using the same training and validation data.

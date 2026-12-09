@@ -98,6 +98,34 @@ def test_analysis_includes_feature_summary():
     assert summary["unique_host_count"] == 1
 
 
+def test_analysis_response_contains_url_inspection():
+    response = client.post(
+        "/api/analyze",
+        json={"email_text": SUSPICIOUS_EMAIL},
+    )
+
+    assert response.status_code == 200
+
+    result = response.json()
+    url_inspection = result["url_inspection"]
+
+    assert len(url_inspection) == 1
+    assert url_inspection[0]["url"] == "http://192.168.1.10/login"
+    assert url_inspection[0]["hostname"] == "192.168.1.10"
+    assert url_inspection[0]["is_ip_address"] is True
+    assert url_inspection[0]["uses_https"] is False
+
+
+def test_analysis_returns_empty_url_inspection_without_urls():
+    response = client.post(
+        "/api/analyze",
+        json={"email_text": "Hello, this is a normal email."},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["url_inspection"] == []
+
+
 def test_api_does_not_return_submitted_email():
     response = client.post(
         "/api/analyze",

@@ -95,6 +95,57 @@ def is_ip_address(hostname: str | None) -> bool:
     except ValueError:
         return False
 
+def inspect_urls(email_text: str) -> list[dict]:
+    """Return detailed, explainable inspection results for each URL."""
+    inspection_results = []
+
+    for url in extract_urls(email_text):
+        hostname = get_url_host(url)
+
+        has_https = url.lower().startswith("https://")
+        uses_ip_address = is_ip_address(hostname)
+        is_shortener = hostname in SHORTENER_DOMAINS if hostname else False
+        has_at_symbol = "@" in url
+        has_hyphenated_host = "-" in hostname if hostname else False
+
+        findings = []
+
+        if not has_https:
+            findings.append("HTTPS is not used or not explicitly specified.")
+
+        if uses_ip_address:
+            findings.append("URL uses an IP address instead of a domain name.")
+
+        if is_shortener:
+            findings.append("URL uses a recognised shortening service.")
+
+        if has_at_symbol:
+            findings.append("URL contains an @ symbol.")
+
+        if has_hyphenated_host:
+            findings.append("Hostname contains hyphens.")
+
+        if not hostname:
+            findings.append("Hostname could not be extracted.")
+
+        inspection_results.append({
+            "url": url,
+            "hostname": hostname,
+            "scheme": (
+                "https" if has_https
+                else "http" if url.lower().startswith("http://")
+                else "unspecified"
+            ),
+            "uses_https": has_https,
+            "is_ip_address": uses_ip_address,
+            "is_shortener": is_shortener,
+            "has_at_symbol": has_at_symbol,
+            "has_hyphenated_host": has_hyphenated_host,
+            "findings": findings,
+        })
+
+    return inspection_results
+
 
 def count_keyword_matches(text: str, keywords: list[str]) -> int:
     """Count occurrences of configured phrases."""
@@ -194,3 +245,48 @@ def extract_features(emails: pd.Series) -> pd.DataFrame:
         feature_rows,
         index=emails.index,
     )
+
+def test_inspect_urls_returns_individual_details():
+    results = inspect_urls(
+        "Visit http://192.168.1.10/login "
+        "and https://bit.ly/example"
+    )
+
+    assert len(results) == 2
+
+    assert results[0]["hostname"] == "192.168.1.10"
+    assert results[0]["scheme"] == "http"
+    assert results[0]["is_ip_address"] is True
+    assert results[0]["uses_https"] is False
+
+    assert results[1]["hostname"] == "bit.ly"
+    assert results[1]["is_shortener"] is True
+    assert results[1]["uses_https"] is True
+
+
+def test_inspect_urls_returns_empty_list_without_urls():
+    assert inspect_urls("This is a normal email.") == []
+
+
+def test_inspect_urls_detects_at_symbol():
+    results = inspect_urls("Visit http://example.com@evil.com")
+
+    assert results[0]["has_at_symbol"] is True
+    assert any(
+        "@" in finding
+        for finding in results[0]["findings"]
+    )
+
+
+def test_inspect_urls_detects_hyphenated_hostname():
+    results = inspect_urls("Visit https://secure-login-example.com")
+
+    assert results[0]["hostname"] == "secure-login-example.com"
+    assert results[0]["has_hyphenated_host"] is True
+
+
+def test_inspect_urls_handles_url_without_explicit_scheme():
+    results = inspect_urls("Visit www.example.com")
+
+    assert results[0]["scheme"] == "unspecified"
+    assert results[0]["uses_https"] is False

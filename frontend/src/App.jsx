@@ -258,6 +258,87 @@ Your account requires immediate verification. Please click the link below to con
               </div>
             </div>
 
+            <div className="url-inspection-card">
+              <div className="indicators-heading">
+                <div>
+                  <span className="result-label">
+                    04 / URL ANALYSIS
+                  </span>
+                  <h3>Detailed URL inspection</h3>
+                </div>
+                <span className="indicator-count">
+                  {(result.url_inspection ?? []).length} URLS
+                </span>
+              </div>
+
+              {(result.url_inspection ?? []).length > 0 ? (
+                <div className="url-list">
+                  {result.url_inspection.map((url, index) => (
+                    <div className="url-item" key={`${url.url}-${index}`}>
+                      <div className="url-address">
+                        <span>URL {index + 1}</span>
+                        <code>{url.url}</code>
+                      </div>
+
+                      <div className="url-host">
+                        <span>HOSTNAME</span>
+                        <strong>{url.hostname || 'Unavailable'}</strong>
+                      </div>
+
+                      <div className="url-badges">
+                        <span className={`url-badge ${url.uses_https ? 'badge-positive' : 'badge-warning'}`}>
+                          {url.uses_https ? 'HTTPS' : 'NON-HTTPS'}
+                        </span>
+
+                        {url.is_ip_address && (
+                          <span className="url-badge badge-warning">
+                            IP ADDRESS
+                          </span>
+                        )}
+
+                        {url.is_shortener && (
+                          <span className="url-badge badge-warning">
+                            URL SHORTENER
+                          </span>
+                        )}
+
+                        {url.has_at_symbol && (
+                          <span className="url-badge badge-warning">
+                            @ SYMBOL
+                          </span>
+                        )}
+
+                        {url.has_hyphenated_host && (
+                          <span className="url-badge badge-warning">
+                            HYPHENATED HOST
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="url-findings">
+                        <span>INSPECTION FINDINGS</span>
+
+                        {url.findings?.length > 0 ? (
+                          <ul>
+                            {url.findings.map((finding, findingIndex) => (
+                              <li key={findingIndex}>{finding}</li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p>No configured URL characteristics were detected.</p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="url-empty">
+                  No URLs were extracted from this email.
+                </p>
+              )}
+            </div>
+
+
             <p className="disclaimer">
               PhishGuard provides machine-learning-based assessments, not
               definitive security verdicts. Always verify suspicious links
