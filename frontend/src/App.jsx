@@ -56,6 +56,58 @@ function App() {
     }
   }
 
+
+  const handleDownloadReport = () => {
+    if (!result) return
+
+    const generatedAt = new Date()
+
+    const report = {
+      report_version: '1.0',
+      application: 'PhishGuard',
+      generated_at: generatedAt.toISOString(),
+
+      analysis: {
+        prediction: result.prediction,
+        phishing_score: result.phishing_score,
+        phishing_score_percent: result.phishing_score_percent,
+        score_note: result.score_note,
+      },
+
+      feature_summary: result.feature_summary,
+      indicators: result.indicators,
+      url_inspection: result.url_inspection ?? [],
+
+      limitations: [
+        'The phishing score is not a calibrated probability or guarantee.',
+        'Detected indicators are heuristic signals, not proof of malicious activity.',
+        'URL inspection does not perform live website verification.',
+      ],
+    }
+
+    const json = JSON.stringify(report, null, 2)
+    const blob = new Blob([json], {
+      type: 'application/json;charset=utf-8',
+    })
+
+    const downloadUrl = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+
+    link.href = downloadUrl
+    link.download = `phishguard_report_${generatedAt
+      .toISOString()
+      .replace(/[:.]/g, '-')}.json`
+
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+
+    window.setTimeout(() => {
+      URL.revokeObjectURL(downloadUrl)
+    }, 1000)
+  }
+
+
   const isPhishing = result?.prediction === 'Phishing'
 
   return (
@@ -164,8 +216,21 @@ Your account requires immediate verification. Please click the link below to con
                 <span className="section-number">02 / RESULTS</span>
                 <h2>Analysis report</h2>
               </div>
-              <span className="result-tag">ANALYSIS COMPLETE</span>
+
+              <div className="section-heading-actions">
+                <button
+                  type="button"
+                  className="report-download-button"
+                  onClick={handleDownloadReport}
+                >
+                  <span aria-hidden="true">↓</span>
+                  Download JSON
+                </button>
+
+                <span className="result-tag">ANALYSIS COMPLETE</span>
+              </div>
             </div>
+
 
             <div className={`verdict-card ${isPhishing ? 'verdict-danger' : 'verdict-safe'}`}>
               <div>

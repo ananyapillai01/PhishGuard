@@ -717,3 +717,46 @@ a:focus-visible {
     padding: 18px;
   }
 }
+
+
+.section-heading-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.report-download-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid rgba(75, 210, 182, 0.4);
+  border-radius: 7px;
+  background: rgba(75, 210, 182, 0.08);
+  color: #70e6ce;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.report-download-button:hover {
+  background: rgba(75, 210, 182, 0.16);
+  border-color: #4bd2b6;
+}
+
+.report-download-button:focus-visible {
+  outline: 2px solid #70e6ce;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .section-heading-actions {
+    justify-content: flex-start;
+  }
+}

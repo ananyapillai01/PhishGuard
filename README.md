@@ -12,6 +12,7 @@ The system combines TF-IDF text features with numerical email and URL characteri
 - **Text Analysis:** TF-IDF feature extraction using unigrams and bigrams.
 - **URL Analysis:** Extracts URL characteristics such as IP-based hosts, shortened URLs, non-HTTPS links and host counts.
 - **Email Indicators:** Identifies configured urgency, credential and payment-related language, along with HTML form indicators.
+- **JSON Analysis Reports:** Exports completed email analysis results as downloadable JSON files, including the prediction, model-estimated score, feature summary, detected indicators and individual URL inspection findings.
 - **Model Evaluation:** Reports accuracy, precision, recall, F1-score and confusion matrix.
 - **Interactive Dashboard:** React-based interface for submitting and analyzing email content.
 - **REST API:** FastAPI endpoints for health checks and email analysis.
@@ -420,6 +421,25 @@ http://localhost:5173
 ```
 
 The Vite development server proxies `/api` requests to the FastAPI backend.
+
+## Exportable Analysis Reports
+
+After analysing an email, users can download the results as a JSON report directly from the dashboard.
+
+Each report contains:
+
+- Report version and generation timestamp.
+- Classification result and model-estimated phishing score.
+- Extracted email feature summary.
+- Detected heuristic indicators.
+- Individual URL inspection results and associated findings.
+- Important limitations of the analysis.
+
+The exported report does not include the original submitted email text.
+
+Reports are generated in the browser using the existing API response. No additional backend endpoint or database storage is required.
+
+The phishing score is not a calibrated probability, and detected indicators should not be treated as definitive proof of malicious activity.
 
 ## API Reference
 
