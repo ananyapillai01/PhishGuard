@@ -1,4 +1,4 @@
-
+import json
 from functools import lru_cache
 from pathlib import Path
 
@@ -22,6 +22,8 @@ MODEL_PATH = (
     / "models"
     / "phishguard_best_model.joblib"
 )
+
+REPORT_DIR = PROJECT_ROOT / "reports" / "generated"
 
 MAX_EMAIL_LENGTH = 50_000
 
@@ -151,6 +153,81 @@ def health_check():
             "message": "Trained model file was not found.",
         }
 
+@app.get("/api/model-performance")
+def get_model_performance():
+    validation_path = REPORT_DIR / "validation_results.csv"
+    selection_path = REPORT_DIR / "model_selection.json"
+    metrics_path = REPORT_DIR / "test_metrics.json"
+    matrix_path = REPORT_DIR / "confusion_matrix.csv"
+
+    required_files = [
+        validation_path,
+        selection_path,
+        metrics_path,
+        matrix_path,
+    ]
+
+    missing_files = [
+        path.name for path in required_files
+        if not path.exists()
+    ]
+
+    if missing_files:
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "Model performance reports are unavailable. "
+                f"Missing files: {', '.join(missing_files)}"
+            ),
+        )
+
+    try:
+        validation_df = pd.read_csv(validation_path)
+
+        with open(selection_path, encoding="utf-8") as file:
+            model_selection = json.load(file)
+
+        with open(metrics_path, encoding="utf-8") as file:
+            test_metrics = json.load(file)
+
+        matrix_df = pd.read_csv(matrix_path, index_col=0)
+
+        validation_results = [
+            {
+                "model": str(row["model"]),
+                "accuracy": float(row["accuracy"]),
+                "precision": float(row["precision"]),
+                "recall": float(row["recall"]),
+                "f1_score": float(row["f1_score"]),
+            }
+            for _, row in validation_df.iterrows()
+        ]
+
+        confusion_matrix_data = {
+            "row_labels": [
+                str(label).replace("Actual ", "")
+                for label in matrix_df.index
+            ],
+            "column_labels": [
+                str(label).replace("Predicted ", "")
+                for label in matrix_df.columns
+            ],
+            "values": matrix_df.astype(int).values.tolist(),
+        }
+
+        return {
+            "validation_results": validation_results,
+            "model_selection": model_selection,
+            "test_metrics": test_metrics,
+            "confusion_matrix": confusion_matrix_data,
+        }
+
+    except (ValueError, KeyError, json.JSONDecodeError,
+            pd.errors.ParserError):
+        raise HTTPException(
+            status_code=500,
+            detail="Model performance reports could not be read.",
+        )
 
 @app.post("/api/analyze")
 def analyze_email(request: EmailRequest):

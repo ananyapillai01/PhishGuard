@@ -1,8 +1,7 @@
-
 from fastapi.testclient import TestClient
 
+from src.phishguard.api import main as api_module
 from src.phishguard.api.main import app
-
 
 client = TestClient(app)
 
@@ -199,3 +198,45 @@ def test_maximum_length_email_is_accepted():
 
     assert response.status_code == 200
     assert response.json()["feature_summary"]["email_length"] == 50_000
+
+def test_model_performance_endpoint_returns_generated_reports():
+    response = client.get("/api/model-performance")
+
+    assert response.status_code == 200
+
+    result = response.json()
+
+    assert "validation_results" in result
+    assert "model_selection" in result
+    assert "test_metrics" in result
+    assert "confusion_matrix" in result
+
+    assert len(result["validation_results"]) == 3
+
+    assert (
+        result["model_selection"]["selected_model"]
+        == "Logistic Regression"
+    )
+
+    assert result["test_metrics"]["test_samples"] == 3498
+
+    assert result["confusion_matrix"]["values"] == [
+        [2148, 43],
+        [18, 1289],
+    ]
+
+
+def test_model_performance_endpoint_handles_missing_reports(
+    tmp_path,
+    monkeypatch,
+):
+    monkeypatch.setattr(
+        api_module,
+        "REPORT_DIR",
+        tmp_path,
+    )
+
+    response = client.get("/api/model-performance")
+
+    assert response.status_code == 503
+    assert "reports are unavailable" in response.json()["detail"]

@@ -834,3 +834,279 @@ a:focus-visible {
     justify-content: flex-start;
   }
 }
+
+/* MODEL PERFORMANCE DASHBOARD */
+
+.performance-section {
+  margin-top: 58px;
+  animation: appear 0.35s ease-out;
+}
+
+.performance-subheading {
+  margin-bottom: 14px;
+}
+
+.performance-subheading p {
+  margin: 7px 0 0;
+  color: #8b98aa;
+  font-size: 12px;
+}
+
+.performance-message {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 22px;
+  border: 1px solid #263244;
+  border-radius: 10px;
+  background: #101723;
+  color: #a6b1c0;
+  font-size: 12px;
+}
+
+.performance-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  border-color: #713d49;
+  background: rgba(105, 36, 46, 0.14);
+}
+
+.performance-error strong {
+  color: #ff9a9e;
+}
+
+.performance-error p,
+.performance-error span {
+  margin: 0;
+  color: #a6b1c0;
+  line-height: 1.6;
+}
+
+.performance-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.performance-metric-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 19px 15px;
+  border: 1px solid #263244;
+  border-radius: 10px;
+  background: #101723;
+}
+
+.performance-metric-card strong {
+  color: #70ddb2;
+  font-size: clamp(20px, 3vw, 27px);
+  letter-spacing: -1px;
+}
+
+.performance-card {
+  margin-top: 16px;
+  padding: 23px;
+  border: 1px solid #263244;
+  border-radius: 13px;
+  background: #101723;
+}
+
+.performance-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.performance-card-heading h3 {
+  margin: 8px 0 0;
+  font-size: 17px;
+}
+
+.performance-description {
+  margin: 13px 0 18px;
+  color: #8b98aa;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.comparison-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.comparison-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.comparison-table th {
+  padding: 13px 12px;
+  color: #8190a4;
+  background: #0b111c;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.7px;
+}
+
+.comparison-table td {
+  padding: 15px 12px;
+  border-bottom: 1px solid #253043;
+  color: #cbd5e2;
+  font-size: 11px;
+}
+
+.comparison-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.comparison-table .selected-model td {
+  background: rgba(75, 210, 182, 0.055);
+  color: #70ddb2;
+}
+
+.selected-label {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 3px 5px;
+  border: 1px solid #316b57;
+  border-radius: 4px;
+  color: #70ddb2;
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+}
+
+.f1-comparison {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.f1-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.f1-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #aab6c6;
+  font-size: 11px;
+}
+
+.f1-label strong {
+  color: #70ddb2;
+  font-family: 'DM Mono', monospace;
+  font-weight: 500;
+}
+
+.f1-track {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #263244;
+}
+
+.f1-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: #4bd2b6;
+  transition: width 0.5s ease;
+}
+
+.dataset-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.dataset-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 17px;
+  border: 1px solid #263244;
+  border-radius: 9px;
+  background: #0b111c;
+}
+
+.dataset-grid strong {
+  color: #70ddb2;
+  font-size: 24px;
+}
+
+.dataset-grid span {
+  color: #8b98aa;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.confusion-table td:not(:first-child),
+.confusion-table th:not(:first-child) {
+  text-align: center;
+}
+
+.confusion-table tbody td:not(:first-child) {
+  font-family: 'DM Mono', monospace;
+  font-size: 14px;
+}
+
+.confusion-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  margin-top: 17px;
+  color: #8190a4;
+  font-size: 10px;
+}
+
+.performance-disclaimer {
+  margin: 17px 0 0;
+  color: #78869a;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+@media (max-width: 650px) {
+  .performance-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .performance-card {
+    padding: 18px;
+  }
+
+  .dataset-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dataset-grid > div {
+    padding: 14px;
+  }
+
+  .performance-card-heading {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 380px) {
+  .performance-metric-card {
+    padding: 14px 11px;
+  }
+
+  .performance-metric-card strong {
+    font-size: 20px;
+  }
+}

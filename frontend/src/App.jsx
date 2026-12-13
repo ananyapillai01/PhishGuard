@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
 
 const MAX_LENGTH = 50000
@@ -71,6 +71,51 @@ function App() {
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [performance, setPerformance] = useState(null)
+  const [performanceLoading, setPerformanceLoading] = useState(true)
+  const [performanceError, setPerformanceError] = useState('')
+
+    useEffect(() => {
+    let active = true
+
+    const fetchPerformance = async () => {
+      try {
+        const response = await fetch('/api/model-performance')
+        const data = await response.json().catch(() => null)
+
+        if (!response.ok) {
+          throw new Error(
+            typeof data?.detail === 'string'
+              ? data.detail
+              : 'Unable to load model performance reports.'
+          )
+        }
+
+        if (active) {
+          setPerformance(data)
+          setPerformanceError('')
+        }
+      } catch (err) {
+        if (active) {
+          setPerformanceError(
+            err instanceof TypeError
+              ? 'Unable to connect to the backend. Check whether the server is running.'
+              : err.message || 'Unable to load model performance.'
+          )
+        }
+      } finally {
+        if (active) {
+          setPerformanceLoading(false)
+        }
+      }
+    }
+
+    fetchPerformance()
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   const handleAnalyze = async (event) => {
     event.preventDefault()
@@ -507,6 +552,231 @@ Your account requires immediate verification. Please click the link below to con
             </p>
           </section>
         )}
+
+                <section className="performance-section">
+          <div className="section-heading">
+            <div>
+              <span className="section-number">05 / MODEL ANALYTICS</span>
+              <h2>Model Performance</h2>
+            </div>
+            <span className="result-tag">EVALUATION REPORT</span>
+          </div>
+
+          {performanceLoading && (
+            <div className="performance-message">
+              <span className="spinner" />
+              Loading model performance...
+            </div>
+          )}
+
+          {!performanceLoading && performanceError && (
+            <div className="performance-message performance-error" role="alert">
+              <strong>Performance reports unavailable</strong>
+              <p>{performanceError}</p>
+              <span>
+                Run the model training and evaluation scripts to generate
+                the required reports.
+              </span>
+            </div>
+          )}
+
+          {!performanceLoading && performance && (
+            <>
+              <div className="performance-subheading">
+                <span className="result-label">HELD-OUT TEST RESULTS</span>
+                <p>Final evaluation on previously unseen test samples.</p>
+              </div>
+
+              <div className="performance-metrics">
+                {[
+                  {
+                    label: 'ACCURACY',
+                    value: performance.test_metrics.accuracy,
+                  },
+                  {
+                    label: 'PHISHING PRECISION',
+                    value: performance.test_metrics.phishing_precision,
+                  },
+                  {
+                    label: 'PHISHING RECALL',
+                    value: performance.test_metrics.phishing_recall,
+                  },
+                  {
+                    label: 'PHISHING F1',
+                    value: performance.test_metrics.phishing_f1_score,
+                  },
+                ].map((metric) => (
+                  <div className="performance-metric-card" key={metric.label}>
+                    <span className="result-label">{metric.label}</span>
+                    <strong>{(metric.value * 100).toFixed(2)}%</strong>
+                  </div>
+                ))}
+              </div>
+
+              <div className="performance-card">
+                <div className="performance-card-heading">
+                  <div>
+                    <span className="result-label">VALIDATION COMPARISON</span>
+                    <h3>Model evaluation</h3>
+                  </div>
+                  <span className="result-tag">
+                    SELECTED: {performance.model_selection.selected_model}
+                  </span>
+                </div>
+
+                <p className="performance-description">
+                  Models were compared using validation data. Selection was
+                  based on phishing F1-score, with phishing recall as the
+                  tie-breaker.
+                </p>
+
+                <div className="comparison-table-wrapper">
+                  <table className="comparison-table">
+                    <thead>
+                      <tr>
+                        <th>MODEL</th>
+                        <th>ACCURACY</th>
+                        <th>PRECISION</th>
+                        <th>RECALL</th>
+                        <th>F1-SCORE</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {performance.validation_results.map((model) => (
+                        <tr
+                          key={model.model}
+                          className={
+                            model.model === performance.model_selection.selected_model
+                              ? 'selected-model'
+                              : ''
+                          }
+                        >
+                          <td>
+                            {model.model}
+                            {model.model === performance.model_selection.selected_model && (
+                              <span className="selected-label">SELECTED</span>
+                            )}
+                          </td>
+                          <td>{(model.accuracy * 100).toFixed(2)}%</td>
+                          <td>{(model.precision * 100).toFixed(2)}%</td>
+                          <td>{(model.recall * 100).toFixed(2)}%</td>
+                          <td>{(model.f1_score * 100).toFixed(2)}%</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="f1-comparison">
+                  <span className="result-label">PHISHING F1-SCORE COMPARISON</span>
+
+                  {performance.validation_results.map((model) => (
+                    <div className="f1-row" key={model.model}>
+                      <div className="f1-label">
+                        <span>{model.model}</span>
+                        <strong>{(model.f1_score * 100).toFixed(2)}%</strong>
+                      </div>
+                      <div
+                        className="f1-track"
+                        role="progressbar"
+                        aria-label={`${model.model} phishing F1-score`}
+                        aria-valuenow={model.f1_score * 100}
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                      >
+                        <div
+                          className="f1-fill"
+                          style={{ width: `${model.f1_score * 100}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="performance-card">
+                <div className="performance-card-heading">
+                  <div>
+                    <span className="result-label">DATASET OVERVIEW</span>
+                    <h3>Evaluation sample counts</h3>
+                  </div>
+                </div>
+
+                <div className="dataset-grid">
+                  <div>
+                    <strong>
+                      {performance.model_selection.training_samples.toLocaleString()}
+                    </strong>
+                    <span>Model training samples</span>
+                  </div>
+                  <div>
+                    <strong>
+                      {performance.model_selection.validation_samples.toLocaleString()}
+                    </strong>
+                    <span>Validation samples</span>
+                  </div>
+                  <div>
+                    <strong>
+                      {performance.test_metrics.test_samples.toLocaleString()}
+                    </strong>
+                    <span>Held-out test samples</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="performance-card">
+                <div className="performance-card-heading">
+                  <div>
+                    <span className="result-label">CLASSIFICATION RESULTS</span>
+                    <h3>Confusion matrix</h3>
+                  </div>
+                </div>
+
+                <p className="performance-description">
+                  Actual email classes compared with the model's predictions
+                  on the held-out test dataset.
+                </p>
+
+                <div className="comparison-table-wrapper">
+                  <table className="comparison-table confusion-table">
+                    <thead>
+                      <tr>
+                        <th>ACTUAL / PREDICTED</th>
+                        {performance.confusion_matrix.column_labels.map((label) => (
+                          <th key={label}>{label.toUpperCase()}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {performance.confusion_matrix.row_labels.map((label, rowIndex) => (
+                        <tr key={label}>
+                          <td>{label}</td>
+                          {performance.confusion_matrix.values[rowIndex].map(
+                            (value, columnIndex) => (
+                              <td key={columnIndex}>{value.toLocaleString()}</td>
+                            )
+                          )}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="confusion-legend">
+                  <span>Correct predictions: diagonal cells</span>
+                  <span>Incorrect predictions: off-diagonal cells</span>
+                </div>
+              </div>
+
+              <p className="performance-disclaimer">
+                Metrics represent performance on this dataset's held-out test
+                split. They do not guarantee equivalent performance on real-world
+                email traffic. The model's phishing score is not a calibrated
+                probability.
+              </p>
+            </>
+          )}
+        </section>
 
         <footer className="footer">
           <span>PHISHGUARD © 2026</span>
