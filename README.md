@@ -18,6 +18,8 @@ The system combines TF-IDF text features with numerical email and URL characteri
 - **REST API:** FastAPI endpoints for health checks and email analysis.
 - **Input Validation:** Rejects empty messages and email bodies exceeding 50,000 characters.
 - **Privacy-Conscious Processing:** Submitted email content is not persisted by the analysis API.
+- **Sample Email Library:** Includes four built-in synthetic email examples, with two phishing and two safe samples, for quick testing through the frontend.
+- **Edge-Case Validation:** Handles empty, whitespace-only, null, non-string, and oversized email inputs, with support for the maximum permitted input length of 50,000 characters.
 
 ## Technology Stack
 
@@ -509,7 +511,17 @@ The test suite covers:
 - Email feature extraction
 - Combined text and numerical feature pipeline behaviour
 
-**Current test result:** 39 passed.
+**Current test result:** 44 passed.
+
+### API Edge-Case Coverage
+
+The API tests also verify input validation and boundary conditions:
+
+- Empty and whitespace-only email content is rejected.
+- Missing, null, and non-string email values are rejected.
+- Email content exceeding 50,000 characters is rejected.
+- Email content containing exactly 50,000 characters is accepted.
+- Submitted email content is not included in the API response.
 
 ## Limitations and Responsible Use
 

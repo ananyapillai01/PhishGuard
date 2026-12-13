@@ -4,8 +4,70 @@ import './App.css'
 
 const MAX_LENGTH = 50000
 
+const SAMPLE_EMAILS = [
+  {
+    id: 'phishing-1',
+    name: 'Account Verification',
+    category: 'Phishing example',
+    type: 'phishing',
+    text: `URGENT: Your bank account has been temporarily suspended.
+
+We detected unusual activity on your account. Verify your login credentials immediately to restore access.
+
+Visit http://192.168.1.10/verify and confirm your password.
+
+Failure to respond may result in permanent account restrictions.`,
+  },
+  {
+    id: 'phishing-2',
+    name: 'Payment Alert',
+    category: 'Phishing example',
+    type: 'phishing',
+    text: `FINAL NOTICE: Your payment is overdue.
+
+Your account will be restricted unless you settle the outstanding invoice immediately.
+
+Review your payment details at https://bit.ly/payment-review.
+
+Please provide your account credentials to confirm the transaction.`,
+  },
+  {
+    id: 'safe-1',
+    name: 'Meeting Reminder',
+    category: 'Safe example',
+    type: 'safe',
+    text: `Hello Team,
+
+This is a reminder that our weekly project meeting is scheduled for tomorrow at 10:00 AM.
+
+We will review the current progress and discuss the upcoming tasks.
+
+Please bring your updates.
+
+Regards,
+Project Coordinator`,
+  },
+  {
+    id: 'safe-2',
+    name: 'Thank You Note',
+    category: 'Safe example',
+    type: 'safe',
+    text: `Hello,
+
+Thank you for attending today's workshop.
+
+We appreciate your participation and the thoughtful questions you shared during the session.
+
+The presentation materials will be shared with everyone shortly.
+
+Best regards,
+The Organising Team`,
+  },
+]
+
 function App() {
   const [emailText, setEmailText] = useState('')
+  const [selectedSample, setSelectedSample] = useState(null)
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -56,6 +118,12 @@ function App() {
     }
   }
 
+  const handleSampleSelect = (sample) => {
+    setEmailText(sample.text)
+    setSelectedSample(sample.id)
+    setError('')
+    setResult(null)
+  }
 
   const handleDownloadReport = () => {
     if (!result) return
@@ -156,11 +224,39 @@ function App() {
           <form onSubmit={handleAnalyze} className="analysis-form">
             <label htmlFor="email-input">EMAIL CONTENT</label>
 
+            <div className="sample-library">
+              <div className="sample-library-heading">
+                <span className="result-label">QUICK TEST SAMPLES</span>
+                <span>Choose an example to populate the editor</span>
+            </div>
+
+            <div className="sample-list">
+              {SAMPLE_EMAILS.map((sample) => (
+                <button
+                  key={sample.id}
+                  type="button"
+                  className={`sample-button ${
+                    selectedSample === sample.id ? 'sample-selected' : ''
+                  }`}
+                  onClick={() => handleSampleSelect(sample)}
+                  aria-pressed={selectedSample === sample.id}
+                  disabled={loading}
+                >
+                  <span className={`sample-type sample-${sample.type}`}>
+                    {sample.category}
+                  </span>
+                  <strong>{sample.name}</strong>
+                </button>
+              ))}
+            </div>
+          </div>
+
             <textarea
               id="email-input"
               value={emailText}
               onChange={(event) => {
                 setEmailText(event.target.value)
+                setSelectedSample(null)
                 setError('')
                 setResult(null)
               }}

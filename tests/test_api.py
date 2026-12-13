@@ -172,3 +172,30 @@ def test_missing_email_text_is_rejected():
     )
 
     assert response.status_code == 422
+
+def test_null_email_text_is_rejected():
+    response = client.post(
+        "/api/analyze",
+        json={"email_text": None},
+    )
+
+    assert response.status_code == 422
+
+
+def test_non_string_email_text_is_rejected():
+    response = client.post(
+        "/api/analyze",
+        json={"email_text": 123},
+    )
+
+    assert response.status_code == 422
+
+
+def test_maximum_length_email_is_accepted():
+    response = client.post(
+        "/api/analyze",
+        json={"email_text": "A" * 50_000},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["feature_summary"]["email_length"] == 50_000

@@ -185,6 +185,80 @@ a:focus-visible {
   letter-spacing: 0.8px;
 }
 
+.sample-library {
+  margin-bottom: 20px;
+}
+
+.sample-library-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.sample-library-heading > span:last-child {
+  color: #718095;
+  font-size: 11px;
+}
+
+.sample-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sample-button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 13px;
+  background: #0b111c;
+  border: 1px solid #2b384a;
+  border-radius: 8px;
+  color: #e9edf5;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.sample-button:hover:not(:disabled),
+.sample-button.sample-selected {
+  border-color: #43bba7;
+  background: #132329;
+}
+
+.sample-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.sample-button strong {
+  font-size: 13px;
+}
+
+.sample-type {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.5px;
+}
+
+.sample-phishing {
+  color: #ff8888;
+}
+
+.sample-safe {
+  color: #70d9b5;
+}
+
+@media (max-width: 520px) {
+  .sample-list {
+    grid-template-columns: 1fr;
+  }
+}
+
 .analysis-form label {
   display: block;
   margin-bottom: 10px;
