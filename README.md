@@ -20,7 +20,7 @@ The system combines TF-IDF text features with numerical email and URL characteri
 - **Privacy-Conscious Processing:** Submitted email content is not persisted by the analysis API.
 - **Sample Email Library:** Includes four built-in synthetic email examples, with two phishing and two safe samples, for quick testing through the frontend.
 - **Edge-Case Validation:** Handles empty, whitespace-only, null, non-string, and oversized email inputs, with support for the maximum permitted input length of 50,000 characters.
-- Model performance dashboard with validation model comparison, held-out test metrics, evaluation sample counts, and confusion matrix.
+- **Model Performance Dashboard:** Displays validation model comparisons, held-out test metrics, evaluation sample counts, and a confusion matrix.
 
 ## Technology Stack
 
@@ -196,103 +196,45 @@ These results describe performance on a random held-out split from the selected 
 ## Project Structure
 
 ```text
-
 PhishGuard/
-
-│
-
 ├── artifacts/
-
 │   └── models/
-
-│       └── phishguard\_best\_model.joblib
-
-│
-
 ├── data/
-
 │   ├── raw/
-
 │   └── processed/
-
-│
-
 ├── frontend/
-
 │   ├── src/
-
 │   │   ├── App.jsx
-
 │   │   ├── App.css
-
 │   │   ├── index.css
-
 │   │   └── main.jsx
-
 │   ├── package.json
-
 │   └── vite.config.js
-
-│
-
 ├── reports/
-
-│   └── generated/
-
-│
-
+│   ├── generated/                 # Generated evaluation reports
+│   └── model_error_analysis.md
 ├── src/
-
 │   └── phishguard/
-
 │       ├── api/
-
 │       │   └── main.py
-
 │       ├── data/
-
-│       │   ├── audit\_dataset.py
-
-│       │   ├── clean\_dataset.py
-
-│       │   ├── inspect\_dataset.py
-
-│       │   └── split\_dataset.py
-
+│       │   ├── audit_dataset.py
+│       │   ├── clean_dataset.py
+│       │   ├── inspect_dataset.py
+│       │   └── split_dataset.py
 │       ├── evaluation/
-
+│       │   ├── analyze_errors.py
 │       │   └── evaluate.py
-
 │       ├── features/
-
-│       │   ├── email\_transformer.py
-
-│       │   └── url\_features.py
-
+│       │   ├── email_transformer.py
+│       │   └── url_features.py
 │       └── models/
-
 │           └── train.py
-
-│
-
 ├── tests/
-
-│   ├── test\_api.py
-
-│   ├── test\_email\_transformer.py
-
-│   └── test\_url\_features.py
-
-│
-
-├── .gitignore
-
-├── pytest.ini
-
-├── requirements.txt
-
+│   ├── test_api.py
+│   ├── test_email_transformer.py
+│   └── test_url_features.py
 └── README.md
-
 ```
 
 ## Installation and Setup
@@ -321,7 +263,7 @@ cd PhishGuard
 
 python -m venv .venv
 
-.venv\\Scripts\\Activate.ps1
+.venv\Scripts\Activate.ps1
 
 pip install -r requirements.txt
 
@@ -337,7 +279,7 @@ Place it at:
 
 ```text
 
-data/raw/Phishing\_Email.csv
+data/raw/Phishing_Email.csv
 
 ```
 
@@ -349,13 +291,13 @@ Run the following commands from the project root:
 
 ```powershell
 
-python -m src.phishguard.data.inspect\_dataset
+python -m src.phishguard.data.inspect_dataset
 
-python -m src.phishguard.data.audit\_dataset
+python -m src.phishguard.data.audit_dataset
 
-python -m src.phishguard.data.clean\_dataset
+python -m src.phishguard.data.clean_dataset
 
-python -m src.phishguard.data.split\_dataset
+python -m src.phishguard.data.split_dataset
 
 ```
 
@@ -373,7 +315,7 @@ The trained model is saved to:
 
 ```text
 
-artifacts/models/phishguard\_best\_model.joblib
+artifacts/models/phishguard_best_model.joblib
 
 ```
 
@@ -460,7 +402,7 @@ Example response:
 
 &#x20; "status": "healthy",
 
-&#x20; "model\_loaded": true
+&#x20; "model_loaded": true
 
 }
 
@@ -476,7 +418,7 @@ Request:
 
 {
 
-&#x20; "email\_text": "Your account requires immediate verification..."
+&#x20; "email_text": "Your account requires immediate verification..."
 
 }
 
@@ -538,6 +480,22 @@ The response includes:
 
 The endpoint returns HTTP 503 when the required generated reports are unavailable. Run the model training and evaluation steps before starting the application.
 
+
+## Model Error Analysis
+
+Error analysis was performed on the held-out test dataset of 3,498 emails.
+
+| Result | Count |
+|---|---:|
+| Correct predictions | 3,437 |
+| Total errors | 61 |
+| False positives | 43 |
+| False negatives | 18 |
+
+The analysis identified overlapping promotional and commercial language among some false positives. Some false negatives contained URLs or other suspicious signals but were classified as safe.
+
+These observations are dataset-specific and do not establish causation. The analysis is documented in `reports/model_error_analysis.md`. Generated per-email error records are excluded from version control to avoid publishing email content.
+
 ## Model Performance Dashboard
 
 The dashboard presents:
@@ -569,10 +527,6 @@ Evaluation results are dataset-specific and should not be interpreted as a guara
 - Model calibration and threshold analysis
 - Expanded adversarial and edge-case testing
 - Deployment with production-grade configuration
-
-## License
-
-Add the chosen project license here before publishing.
 
 ---
 
